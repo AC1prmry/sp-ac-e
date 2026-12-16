@@ -1,33 +1,22 @@
-use miniquad::{EventHandler, GlContext, RenderingBackend};
-use miniquad::conf::Conf;
+mod objects;
 
-struct Window {
-    ctx: GlContext
-}
+use macroquad::prelude::*;
+use crate::objects::entities::player::Player;
+use crate::objects::ObjectManager;
 
-impl EventHandler for Window {
-    fn update(&mut self) {}
+#[macroquad::main("sp-ac-e")]
+async fn main() {
+    let mut object_manager = ObjectManager::default();
 
-    fn draw(&mut self) {
-        self.ctx.clear(Some((0., 1., 0., 1.)), None, None);
+    match Player::new().await {
+        Ok(player) => object_manager.add_object(Box::new(player)),
+        Err(err) => error!("{err}"),
     }
-}
 
-fn main() {
-    tracing_subscriber::fmt::init();
 
-    miniquad::start(
-        Conf {
-            window_title: "Miniquad".to_string(),
-            window_width: 1024,
-            window_height: 768,
-            fullscreen: false,
-            ..Default::default()
-        },
-        || {
-            Box::new(Window {
-                ctx: GlContext::new()
-            })
-        }
-    );
+    loop {
+        object_manager.render();
+
+        next_frame().await;
+    }
 }
