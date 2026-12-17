@@ -21,9 +21,9 @@ impl Player {
 
         Ok(Self {
             object_data: ObjectData {
-                position: (0.0, 0.0),
-                size: (20., 20.),
-                image,
+                position: (0., 0.),
+                size: (20., 50.),
+                image
             }
         })
     }
