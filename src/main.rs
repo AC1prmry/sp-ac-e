@@ -1,14 +1,14 @@
 mod objects;
 
 use display_info::DisplayInfo;
-use macroquad::input;
 use macroquad::miniquad::window::{set_window_position};
 use macroquad::prelude::*;
+use crate::objects::background::Background;
 use crate::objects::entities::player::Player;
 use crate::objects::ObjectManager;
 
-pub const GAME_WIDTH: i32 = 800;
-pub const GAME_HEIGHT: i32 = 600;
+pub const GAME_WIDTH: i32 = 1000;
+pub const GAME_HEIGHT: i32 = 700;
 
 fn config() -> Conf {
     Conf {
@@ -40,10 +40,12 @@ async fn main() {
         Err(err) => { error!("Failed to center window: {}", err); }
     }
 
-    let mut object_manager = ObjectManager::default();
+    let mut object_manager = ObjectManager::new().await;
+    
     #[allow(clippy::expect_used)]
-    let player = Player::new().await.expect("Player needs to exist!");
-
+    let mut player = Player::new().await;
+    player.center();
+    
     object_manager.add_object(player);
 
     loop {
