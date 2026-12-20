@@ -1,5 +1,4 @@
 use macroquad::prelude::{Texture2D, WHITE, draw_texture_ex, DrawTextureParams, Vec2};
-use crate::objects::background::Background;
 
 pub mod entities;
 pub mod background;
@@ -14,6 +13,10 @@ pub trait Object: Send {
         data.position.0 = x;
         data.position.1 = y;
     }
+
+    fn on_init(&mut self) {}
+
+    fn render(&mut self) {}
 }
 
 pub struct ObjectData {
@@ -23,33 +26,25 @@ pub struct ObjectData {
 }
 
 pub struct ObjectManager {
-    objects: Vec<Box<dyn Object>>
-    background_tiles: [Background; 2]
+    objects: Vec<Box<dyn Object>>,
 }
 
 impl ObjectManager {
     pub async fn new() -> Self {
-        let mut background1 = Background::new().await;
-        let mut background2 = Background::new().await;
-        
-        background2.set_pos(0., -background1.object_data().position.1);
-
         ObjectManager {
             objects: vec![],
-            background_tiles: [background1, background2]
         }
     }
     
     pub fn add_object<T : Object + 'static>(&mut self, obj: T) {
-        self.objects.push(Box::new(obj));
+        let mut obj = Box::new(obj);
+
+        obj.on_init();
+
+        self.objects.push(obj);
     }
 
     pub fn render(&mut self) {
-        //Render Background
-        for mut b in &self.background_tiles {
-            b.object_data().position.1 += b.speed
-        }
-        
         //Render Objects
         self.objects.iter_mut().for_each(|obj| {
             let data = obj.object_data();
@@ -61,7 +56,8 @@ impl ObjectManager {
                                     y: data.size.1
                                 }),
                                 ..Default::default()
-            });
+                            });
+            obj.render();
         });
     }
 

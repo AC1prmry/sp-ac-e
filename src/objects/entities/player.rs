@@ -14,13 +14,13 @@ pub struct Player {
 impl Player {
     pub async fn new() -> Self {
         #[allow(clippy::expect_used)]
-        let image = load_texture("assets/rocket_1.png").await.expect("Player needs to exist!");
+        let image = load_texture("assets/rocket.png").await.expect("Player needs to exist!");
         image.set_filter(FilterMode::Nearest);
         
         Self {
             object_data: ObjectData {
                 position: (0., 0.),
-                size: (40., 140.),
+                size: (32. * 2., 38. * 2.),
                 image
             },
 
@@ -56,5 +56,9 @@ impl Object for Player {
         } else if is_key_down(KeyCode::D) || is_key_down(KeyCode::Right) {
             self.set_pos(data.position.0 + self.entity_data.speed, data.position.1);
         }
+    }
+
+    fn on_init(&mut self) {
+        self.center()
     }
 }

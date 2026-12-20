@@ -21,6 +21,26 @@ fn config() -> Conf {
 
 #[macroquad::main(config)]
 async fn main() {
+    center_window();
+
+    let mut object_manager = ObjectManager::new().await;
+    
+    #[allow(clippy::expect_used)]
+    let player = Player::new().await;
+    let background = Background::new().await;
+
+    object_manager.add_object(background);
+    object_manager.add_object(player);
+
+    loop {
+        object_manager.render();
+        object_manager.update();
+
+        next_frame().await;
+    }
+}
+
+fn center_window() {
     #[allow(clippy::cast_sign_loss, clippy::cast_possible_truncation, clippy::cast_precision_loss)]
     match DisplayInfo::all() {
         Ok(info) => {
@@ -38,20 +58,5 @@ async fn main() {
             }
         },
         Err(err) => { error!("Failed to center window: {}", err); }
-    }
-
-    let mut object_manager = ObjectManager::new().await;
-    
-    #[allow(clippy::expect_used)]
-    let mut player = Player::new().await;
-    player.center();
-    
-    object_manager.add_object(player);
-
-    loop {
-        object_manager.render();
-        object_manager.update();
-
-        next_frame().await;
     }
 }

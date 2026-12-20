@@ -1,4 +1,5 @@
 pub mod player;
+mod meteorite;
 
 use crate::objects::Object;
 
