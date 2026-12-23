@@ -6,6 +6,7 @@ edition = "2024"
 [dependencies]
 macroquad = "0.4.16"
 display-info = "0.5.10"
+rand = "0.10.5"
 
 [lints.rust]
 unsafe_code = "deny"

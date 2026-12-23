@@ -14,7 +14,7 @@ pub struct Player {
 impl Player {
     pub async fn new() -> Self {
         #[allow(clippy::expect_used)]
-        let image = load_texture("assets/rocket.png").await.expect("Player needs to exist!");
+        let image = load_texture("assets/rocket_1.png").await.expect("Player needs to exist!");
         image.set_filter(FilterMode::Nearest);
         
         Self {

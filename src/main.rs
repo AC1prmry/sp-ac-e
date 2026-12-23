@@ -3,6 +3,7 @@ mod objects;
 use display_info::DisplayInfo;
 use macroquad::miniquad::window::{set_window_position};
 use macroquad::prelude::*;
+use macroquad::rand::gen_range;
 use crate::objects::background::Background;
 use crate::objects::entities::player::Player;
 use crate::objects::ObjectManager;
