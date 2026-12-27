@@ -5,6 +5,7 @@ use macroquad::miniquad::window::{set_window_position};
 use macroquad::prelude::*;
 use macroquad::rand::gen_range;
 use crate::objects::background::Background;
+use crate::objects::entities::asteroid::AsteroidManager;
 use crate::objects::entities::player::Player;
 use crate::objects::ObjectManager;
 
@@ -24,7 +25,11 @@ fn config() -> Conf {
 async fn main() {
     center_window();
 
-    let mut object_manager = ObjectManager::new().await;
+    let mut object_manager = ObjectManager::new();
+    let mut asteroid_manager = AsteroidManager::new().await
+        .expect("AsteroidManager needs to exist but doesn't.");
+
+    object_manager.add_event_handler(&mut asteroid_manager);
     
     #[allow(clippy::expect_used)]
     let player = Player::new().await;
@@ -36,6 +41,8 @@ async fn main() {
     loop {
         object_manager.render();
         object_manager.update();
+
+        asteroid_manager.update(&mut object_manager);
 
         next_frame().await;
     }

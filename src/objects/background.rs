@@ -1,3 +1,4 @@
+use std::any::Any;
 use macroquad::color::WHITE;
 use macroquad::math::Vec2;
 use macroquad::prelude::{draw_texture_ex, load_texture, DrawTextureParams};
@@ -57,6 +58,10 @@ impl Object for Background {
                             }),
                             ..Default::default()
                         });
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
     }
 }
 

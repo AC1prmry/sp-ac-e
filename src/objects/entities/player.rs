@@ -1,3 +1,4 @@
+use std::any::Any;
 use macroquad::input::is_key_down;
 use macroquad::miniquad::FilterMode;
 use macroquad::prelude::KeyCode;
@@ -60,5 +61,9 @@ impl Object for Player {
 
     fn on_init(&mut self) {
         self.center()
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
     }
 }
