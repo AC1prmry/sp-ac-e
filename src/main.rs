@@ -28,8 +28,6 @@ async fn main() {
     let mut object_manager = ObjectManager::new();
     let mut asteroid_manager = AsteroidManager::new().await
         .expect("AsteroidManager needs to exist but doesn't.");
-
-    object_manager.add_event_handler(&mut asteroid_manager);
     
     #[allow(clippy::expect_used)]
     let player = Player::new().await;

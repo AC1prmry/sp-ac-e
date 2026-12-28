@@ -7,6 +7,7 @@ edition = "2024"
 macroquad = "0.4.16"
 display-info = "0.5.10"
 rand = "0.10.5"
+slotmap = "1.1.1"
 
 [lints.rust]
 unsafe_code = "deny"

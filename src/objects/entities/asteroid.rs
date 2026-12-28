@@ -5,15 +5,15 @@ use macroquad::rand::gen_range;
 use macroquad::texture::load_texture;
 use macroquad::window::screen_width;
 use crate::objects::entities::{Entity, EntityData};
-use crate::objects::{Object, ObjectData, ObjectManager, ObjectManagerEvent, ObjectManagerEventHandler};
+use crate::objects::{Object, ObjectData, ObjectID, ObjectManager};
 
-pub struct AsteroidManager<'a> {
+pub struct AsteroidManager {
     asteroid_types: AsteroidTypes,
-    asteroids: Vec<&'a Asteroid>,
+    asteroids: Vec<ObjectID>,
     pub options: AsteroidOptions,
 }
 
-impl<'a> AsteroidManager<'a> {
+impl<'a> AsteroidManager {
     pub async fn new() -> Result<Self, macroquad::Error> {
         Ok(Self {
             asteroid_types: AsteroidTypes::load().await?,
@@ -29,18 +29,20 @@ impl<'a> AsteroidManager<'a> {
                 &self.asteroid_types, //types
                 (gen_range(0., screen_width()), //position X
                  gen_range(-screen_height(), -(screen_height() / 2.))), //position Y
-                gen_range(self.options.speed.start as f32, self.options.speed.end as f32)); //speed
+                 gen_range(self.options.speed.start as f32, self.options.speed.end as f32)); //speed
 
-            object_manager.add_object(asteroid);
+            let id = object_manager.add_object(asteroid);
+
+            self.asteroids.push(id);
+        } else if self.asteroids.len() > self.options.amount as usize {
+
         }
     }
 
-    fn add_asteroid(&mut self, asteroid: Asteroid) {
-
-    }
+    fn iter_asteroids<T>(&self, mut asteroid: T) where T: FnMut(Asteroid) {}
 }
 
-struct AsteroidOptions {
+pub struct AsteroidOptions {
     pub speed: Range<u8>,
     pub amount: u8,
 }
@@ -70,9 +72,10 @@ impl AsteroidTypes {
     }
 }
 
-struct Asteroid {
+pub struct Asteroid {
     entity_data: EntityData,
-    object_data: ObjectData
+    object_data: ObjectData,
+    pub dead: bool,
 }
 
 impl Asteroid {
@@ -89,6 +92,7 @@ impl Asteroid {
                 size: (*size as f32, *size as f32),
                 image: texture.clone(),
             },
+            dead: false,
         }
     }
 }
@@ -99,6 +103,16 @@ impl Object for Asteroid {
         &mut self.object_data
     }
 
+    fn update(&mut self) {
+        if self.dead { return; }
+
+        if (self.object_data.position.1 + self.object_data.size.1) > (screen_height() + 100.) {
+            self.dead = true;
+        }
+
+        self.object_data.position.1 += self.entity_data.speed;
+    }
+
     fn as_any(&self) -> &dyn Any {
         self
     }
@@ -107,18 +121,6 @@ impl Object for Asteroid {
 impl Entity for Asteroid {
     fn entity_data(&self) -> &EntityData {
         &self.entity_data
-    }
-}
-
-impl<'a> ObjectManagerEventHandler for AsteroidManager<'_> {
-    fn on_event_fire(&mut self, event: ObjectManagerEvent) {
-        match event {
-            ObjectManagerEvent::ObjectAdded(object) => {
-                if let Some(asteroid) = object.as_any().downcast_ref::<Asteroid>() { 
-                    self.asteroids.push(asteroid)
-                }
-            }
-        }
     }
 }
 

@@ -1,5 +1,6 @@
 use std::any::Any;
 use macroquad::prelude::{Texture2D, WHITE, draw_texture_ex, DrawTextureParams, Vec2};
+use slotmap::{new_key_type, SlotMap, Key};
 
 pub mod entities;
 pub mod background;
@@ -28,37 +29,31 @@ pub struct ObjectData {
     pub image: Texture2D
 }
 
-pub struct ObjectManager<'a> {
-    objects: Vec<Box<dyn Object>>,
-    event_handler: Vec<Box<&'a mut dyn ObjectManagerEventHandler>>,
+new_key_type! {
+    pub struct ObjectID;
 }
 
-impl<'a> ObjectManager<'a> {
+pub struct ObjectManager {
+    objects: SlotMap<ObjectID, Box<dyn Object>>
+}
+
+impl<'a> ObjectManager {
     pub fn new() -> Self {
         ObjectManager {
-            objects: vec![],
-            event_handler: vec![],
+            objects: SlotMap::with_key()
         }
     }
-    
-    pub fn add_event_handler(&mut self, event_handler: &'a mut dyn ObjectManagerEventHandler) {
-        self.event_handler.push(Box::new(event_handler));
-    }
-    
-    pub fn add_object<T : Object + 'static>(&mut self, obj: T) {
+
+    pub fn add_object<T : Object + 'static>(&mut self, obj: T) -> ObjectID {
         let mut obj: Box<T> = Box::new(obj);
         obj.on_init();
 
-        self.objects.push(obj);
-        self.event_handler.iter_mut().for_each(|handler| {
-            handler.on_event_fire(ObjectManagerEvent::ObjectAdded(self.objects.last().unwrap().as_ref()))
-        })
-        
+        self.objects.insert(obj)
     }
 
     pub fn render(&mut self) {
         //Render Objects
-        self.objects.iter_mut().for_each(|obj| {
+        self.objects.iter_mut().for_each(|(_, obj)| {
             let data = obj.object_data();
             draw_texture_ex(&data.image, data.position.0, data.position.1, WHITE,
                             DrawTextureParams {
@@ -74,15 +69,7 @@ impl<'a> ObjectManager<'a> {
     }
 
     pub fn update(&mut self) {
-        self.objects.iter_mut().for_each(|obj| { obj.update(); });
+        self.objects.iter_mut().for_each(|(_, obj)| { obj.update(); });
     }
-}
-
-pub enum ObjectManagerEvent<'a> {
-    ObjectAdded(&'a dyn Object)
-}
-
-pub trait ObjectManagerEventHandler {
-    fn on_event_fire(&mut self, event: ObjectManagerEvent);
 }
 
