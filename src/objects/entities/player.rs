@@ -62,8 +62,4 @@ impl Object for Player {
     fn on_init(&mut self) {
         self.center()
     }
-
-    fn as_any(&self) -> &dyn Any {
-        self
-    }
 }

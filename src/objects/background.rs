@@ -59,9 +59,5 @@ impl Object for Background {
                             ..Default::default()
                         });
     }
-
-    fn as_any(&self) -> &dyn Any {
-        self
-    }
 }
 

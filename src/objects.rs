@@ -1,11 +1,11 @@
 use std::any::Any;
 use macroquad::prelude::{Texture2D, WHITE, draw_texture_ex, DrawTextureParams, Vec2};
-use slotmap::{new_key_type, SlotMap, Key};
+use slotmap::{new_key_type, SlotMap};
 
 pub mod entities;
 pub mod background;
 
-pub trait Object: Send {
+pub trait Object: Send + ObjectDowncast {
     fn object_data(&mut self) -> &mut ObjectData;
 
     fn update(&mut self) {}
@@ -19,8 +19,22 @@ pub trait Object: Send {
     fn on_init(&mut self) {}
 
     fn render(&mut self) {}
+}
 
+pub trait ObjectDowncast {
     fn as_any(&self) -> &dyn Any;
+
+    fn as_any_mut(&mut self) -> &mut dyn Any;
+}
+
+impl<T: Object + 'static> ObjectDowncast for T {
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+
+    fn as_any_mut(&mut self) -> &mut dyn Any {
+        self
+    }
 }
 
 pub struct ObjectData {

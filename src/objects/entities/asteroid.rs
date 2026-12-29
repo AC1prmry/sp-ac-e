@@ -1,4 +1,3 @@
-use std::any::Any;
 use std::ops::Range;
 use macroquad::prelude::{Texture2D, screen_height};
 use macroquad::rand::gen_range;
@@ -21,8 +20,8 @@ impl<'a> AsteroidManager {
             options: AsteroidOptions::default(),
         })
     }
-
-    pub fn update(&mut self, object_manager: &mut ObjectManager) {
+    
+    pub fn update(&mut self, obj_mgr: &mut ObjectManager) {
         if self.asteroids.len() < self.options.amount as usize {
 
             let asteroid = Asteroid::new(
@@ -31,15 +30,33 @@ impl<'a> AsteroidManager {
                  gen_range(-screen_height(), -(screen_height() / 2.))), //position Y
                  gen_range(self.options.speed.start as f32, self.options.speed.end as f32)); //speed
 
-            let id = object_manager.add_object(asteroid);
+            let id = obj_mgr.add_object(asteroid);
 
             self.asteroids.push(id);
         } else if self.asteroids.len() > self.options.amount as usize {
+            self.iter_asteroids(obj_mgr, |obj_id, asteroid| {
+                if asteroid.dead {
+                    obj_mgr.objects.remove(obj_id);
 
+                    return;
+                }
+            })
         }
     }
 
-    fn iter_asteroids<T>(&self, mut asteroid: T) where T: FnMut(Asteroid) {}
+    fn iter_asteroids<T>(&mut self, obj_mgr: &mut ObjectManager, mut asteroid: T)
+    where T: FnMut(ObjectID, &mut Asteroid) {
+        self.asteroids.retain(|asteroid_id| {
+            match obj_mgr.objects.get_mut(*asteroid_id) {
+                Some(obj) => {
+                    asteroid(*asteroid_id, obj.as_mut().as_any_mut().downcast_mut::<Asteroid>().unwrap());
+                    true
+                }
+
+                None => false
+            }
+        });
+    }
 }
 
 pub struct AsteroidOptions {
@@ -66,9 +83,7 @@ impl AsteroidTypes {
         let medium = load_texture("assets/asteroids/asteroid2").await?;
         let big = load_texture("assets/asteroids/asteroid3").await?;
 
-        Ok(Self {
-                variants: [(16, small), (26, medium), (38, big)]
-            })
+        Ok(Self { variants: [(16, small), (26, medium), (38, big)] })
     }
 }
 
@@ -111,10 +126,6 @@ impl Object for Asteroid {
         }
 
         self.object_data.position.1 += self.entity_data.speed;
-    }
-
-    fn as_any(&self) -> &dyn Any {
-        self
     }
 }
 
