@@ -20,7 +20,7 @@ impl<'a> AsteroidManager {
             options: AsteroidOptions::default(),
         })
     }
-    
+
     pub fn update(&mut self, obj_mgr: &mut ObjectManager) {
         if self.asteroids.len() < self.options.amount as usize {
 
@@ -34,12 +34,23 @@ impl<'a> AsteroidManager {
 
             self.asteroids.push(id);
         } else if self.asteroids.len() > self.options.amount as usize {
+            let mut to_delete: Vec<ObjectID> = Vec::new();
+
+            let mut too_much = self.asteroids.len() - self.options.amount as usize;
+
             self.iter_asteroids(obj_mgr, |obj_id, asteroid| {
                 if asteroid.dead {
-                    obj_mgr.objects.remove(obj_id);
+                    to_delete.push(obj_id);
+                    too_much -= 1;
+                }
 
+                if too_much <= 0 {
                     return;
                 }
+            });
+
+            to_delete.iter().for_each(|obj_id| {
+                obj_mgr.objects.remove(*obj_id);
             })
         }
     }
@@ -52,7 +63,6 @@ impl<'a> AsteroidManager {
                     asteroid(*asteroid_id, obj.as_mut().as_any_mut().downcast_mut::<Asteroid>().unwrap());
                     true
                 }
-
                 None => false
             }
         });
@@ -79,9 +89,9 @@ struct AsteroidTypes {
 
 impl AsteroidTypes {
     pub async fn load() -> Result<Self, macroquad::Error> {
-        let small = load_texture("assets/asteroids/asteroid1").await?;
-        let medium = load_texture("assets/asteroids/asteroid2").await?;
-        let big = load_texture("assets/asteroids/asteroid3").await?;
+        let small = load_texture("assets/asteroids/asteroid1.png").await?;
+        let medium = load_texture("assets/asteroids/asteroid2.png").await?;
+        let big = load_texture("assets/asteroids/asteroid3.png").await?;
 
         Ok(Self { variants: [(16, small), (26, medium), (38, big)] })
     }
