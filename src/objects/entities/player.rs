@@ -1,8 +1,11 @@
+use std::cell::OnceCell;
 use macroquad::input::is_key_down;
+use macroquad::math::Rect;
 use macroquad::miniquad::FilterMode;
-use macroquad::prelude::KeyCode;
+use macroquad::prelude::{KeyCode, Texture2D};
 use macroquad::texture::load_texture;
 use macroquad::window::{screen_height, screen_width};
+use crate::animation::Animation;
 use crate::objects::entities::{Entity, EntityData};
 use crate::objects::{Object, ObjectData};
 
@@ -14,21 +17,39 @@ pub struct Player {
 impl Player {
     pub async fn new() -> Self {
         #[allow(clippy::expect_used)]
-        let image = load_texture("assets/rocket_1.png").await.expect("Player needs to exist!");
-        image.set_filter(FilterMode::Nearest);
+        let sprite = load_texture("assets/rocket.png").await
+            .expect("Player image needs to exist!");
+
+        let img_dat = sprite.get_texture_data();
+        let r1 = Texture2D::from_image(&img_dat.sub_image(Rect::new(0., 0., 30., 53.)));
+        r1.set_filter(FilterMode::Nearest);
         
-        Self {
+        let mut player = Self {
             object_data: ObjectData {
                 position: (0., 0.),
                 size: (32. * 2., 38. * 2.),
-                image
+                image: r1
             },
 
             entity_data: EntityData {
                 health: 5,
                 speed: 10.
             }
-        }
+        };
+
+        let animation = Animation::new(
+            &mut player.object_data.image,
+            vec![Texture2D::from_image(&img_dat.sub_image(Rect::new(0., 0., 30., 53.))),
+                 Texture2D::from_image(&img_dat.sub_image(Rect::new(30., 0., 30., 53.))),
+                 Texture2D::from_image(&img_dat.sub_image(Rect::new(2. * 30., 0., 30., 53.))),
+                 Texture2D::from_image(&img_dat.sub_image(Rect::new(3. * 30., 0., 30., 53.))),
+                 Texture2D::from_image(&img_dat.sub_image(Rect::new(4. * 30., 0., 30., 53.))),
+                 Texture2D::from_image(&img_dat.sub_image(Rect::new(5. * 30., 0., 30., 53.))),
+                 Texture2D::from_image(&img_dat.sub_image(Rect::new(6. * 30., 0., 30., 53.))),
+                 Texture2D::from_image(&img_dat.sub_image(Rect::new(7. * 30., 0., 30., 53.))),
+                ], 500.);
+
+        player
     }
 
     pub fn center(&mut self) {
