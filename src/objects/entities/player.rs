@@ -1,4 +1,3 @@
-use std::any::Any;
 use macroquad::input::is_key_down;
 use macroquad::miniquad::FilterMode;
 use macroquad::prelude::KeyCode;

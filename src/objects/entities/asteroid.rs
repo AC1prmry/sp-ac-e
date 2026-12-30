@@ -24,11 +24,12 @@ impl<'a> AsteroidManager {
     pub fn update(&mut self, obj_mgr: &mut ObjectManager) {
         if self.asteroids.len() < self.options.amount as usize {
 
-            let asteroid = Asteroid::new(
+            let mut asteroid = Asteroid::new(
                 &self.asteroid_types, //types
-                (gen_range(0., screen_width()), //position X
-                 gen_range(-screen_height(), -(screen_height() / 2.))), //position Y
+                (0., 0.),
                  gen_range(self.options.speed.start as f32, self.options.speed.end as f32)); //speed
+
+            asteroid.place_random();
 
             let id = obj_mgr.add_object(asteroid);
 
@@ -53,6 +54,13 @@ impl<'a> AsteroidManager {
                 obj_mgr.objects.remove(*obj_id);
             })
         }
+
+        self.iter_asteroids(obj_mgr, |_, asteroid| {
+            if asteroid.dead {
+                asteroid.place_random();
+                asteroid.dead = false;
+            }
+        })
     }
 
     fn iter_asteroids<T>(&mut self, obj_mgr: &mut ObjectManager, mut asteroid: T)
@@ -77,8 +85,8 @@ pub struct AsteroidOptions {
 impl Default for AsteroidOptions {
     fn default() -> Self {
         Self {
-            speed: 5..11,
-            amount: 11,
+            speed: 4..6,
+            amount: 15,
         }
     }
 }
@@ -93,7 +101,7 @@ impl AsteroidTypes {
         let medium = load_texture("assets/asteroids/asteroid2.png").await?;
         let big = load_texture("assets/asteroids/asteroid3.png").await?;
 
-        Ok(Self { variants: [(16, small), (26, medium), (38, big)] })
+        Ok(Self { variants: [(36, small), (46, medium), (58, big)] })
     }
 }
 
@@ -119,6 +127,11 @@ impl Asteroid {
             },
             dead: false,
         }
+    }
+
+    fn place_random(&mut self) {
+        self.object_data.position.0 = gen_range(0., screen_width());
+        self.object_data.position.1 = gen_range(-screen_height(), -(screen_height() / 4.));
     }
 }
 

@@ -1,4 +1,5 @@
 mod objects;
+mod animation;
 
 use display_info::DisplayInfo;
 use macroquad::miniquad::window::{set_window_position};
